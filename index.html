@@ -88,6 +88,10 @@
   <video id="cam" playsinline muted style="display:none"></video>
 
   <div class="row">
+    <select id="mic" aria-label="Mikrofoni"><option value="">Oletusmikrofoni</option></select>
+  </div>
+
+  <div class="row">
     <select id="facing">
       <option value="environment">Takakamera</option>
       <option value="user">Selfie-kamera</option>
@@ -259,10 +263,12 @@ function drawLyrics() {
 $('camBtn').onclick = async () => {
   if (stream) return;
   try {
+    const micId = $('mic').value;
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: $('facing').value },
-      audio: true
+      audio: micId ? { deviceId: { exact: micId } } : true
     });
+    listMics();
   } catch (e) {
     return alert('Kameran tai mikrofonin käyttö ei onnistunut: ' + e.message);
   }
@@ -278,6 +284,32 @@ $('camBtn').onclick = async () => {
   };
   cam.srcObject = stream;
 };
+
+// ---------- Mikrofonit ----------
+async function listMics() {
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const mics = devices.filter(d => d.kind === 'audioinput');
+    const sel = $('mic');
+    const current = sel.value;
+    sel.textContent = '';
+    const def = document.createElement('option');
+    def.value = '';
+    def.textContent = 'Oletusmikrofoni';
+    sel.appendChild(def);
+    mics.forEach((d, i) => {
+      const o = document.createElement('option');
+      o.value = d.deviceId;
+      o.textContent = d.label || ('Mikrofoni ' + (i + 1));
+      sel.appendChild(o);
+    });
+    sel.value = current;
+  } catch (e) {}
+}
+if (navigator.mediaDevices) {
+  listMics();
+  navigator.mediaDevices.ondevicechange = listMics;
+}
 
 function drawLoop() {
   if (!drawing) return;
