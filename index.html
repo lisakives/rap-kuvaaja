@@ -266,7 +266,14 @@ $('camBtn').onclick = async () => {
     const micId = $('mic').value;
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: $('facing').value },
-      audio: micId ? { deviceId: { exact: micId } } : true
+      audio: {
+        deviceId: micId ? { exact: micId } : undefined,
+        echoCancellation: true,
+        noiseSuppression: false,
+        autoGainControl: false,
+        channelCount: 1,
+        sampleRate: 48000
+      }
     });
     listMics();
   } catch (e) {
@@ -338,7 +345,9 @@ function startRec() {
 
   const type = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
     .find(t => MediaRecorder.isTypeSupported(t));
-  recorder = new MediaRecorder(canvasStream, type ? { mimeType: type } : {});
+  const opts = { videoBitsPerSecond: 4000000, audioBitsPerSecond: 192000 };
+  if (type) opts.mimeType = type;
+  recorder = new MediaRecorder(canvasStream, opts);
   chunks = [];
   recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   recorder.onstop = saveRec;
