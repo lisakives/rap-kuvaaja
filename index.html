@@ -52,6 +52,14 @@
   .navbar a { color: #8ab4f8; font-size: 15px; text-decoration: none; }
   .navbar span { font-size: 16px; font-weight: 600; }
   .sanatCard { flex: 1; background: #161616; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; }
+  .notesCard { background: #161616; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .notesHead { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; }
+  .notesHead span.hint { font-size: 12px; font-weight: 400; color: #777; }
+  .notesCard textarea {
+    min-height: 340px; font-size: 17px; line-height: 28px; padding: 0; color: #f2f2f2;
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, #2e2e2e 27px, #2e2e2e 28px) !important;
+    background-color: transparent;
+  }
   .primary { display: block; height: 48px; line-height: 48px; text-align: center; border-radius: 999px; background: #c62828; color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
 </style>
 </head>
@@ -101,6 +109,11 @@
   <input id="sec" type="range" min="2" max="10" value="4">
 
   <a class="outline" href="#sanat">Muokkaa sanoja</a>
+
+  <div class="notesCard">
+    <div class="notesHead"><span>Muistiinpanot</span><span id="notesSaved" class="hint"></span></div>
+    <textarea id="notes" placeholder="Kirjoita ideoita, sanoja, muistiinpanoja..."></textarea>
+  </div>
 
   <div class="recWrap">
     <button id="recBtn" aria-label="Aloita nauhoitus" disabled></button>
@@ -165,6 +178,22 @@ $('ytLoad').onclick = () => {
   const id = extractId($('ytUrl').value);
   if (!id) return alert('En löytänyt YouTube-tunnusta linkistä.');
   if (ytReady) createPlayer(id); else pendingId = id;
+};
+
+// ---------- Muistiinpanot ----------
+const notesEl = $('notes');
+try { notesEl.value = localStorage.getItem('rap-notes') || ''; } catch (e) {}
+let saveTimer = null;
+notesEl.oninput = () => {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem('rap-notes', notesEl.value);
+      $('notesSaved').textContent = 'Tallennettu';
+    } catch (e) {
+      $('notesSaved').textContent = 'Ei tallennu tässä selaimessa';
+    }
+  }, 400);
 };
 
 // ---------- Sanat ----------
